@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 基本元数据 -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    
+    <!-- 页面描述和关键词 -->
+    <meta name="description" content="浪漫爱心粒子动画特效展示，适用于表达爱意和浪漫场景">
+    <meta name="keywords" content="爱心,动画,canvas,love,粒子效果,浪漫,表白">
+    <meta name="author" content="">
+    
+    <!-- 社交媒体元数据 -->
+    <meta property="og:title" content="爱心动画特效">
+    <meta property="og:description" content="浪漫的爱心粒子动画效果">
+    <meta property="og:type" content="website">
+    
+    <!-- 浏览器兼容性 -->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="theme-color" content="#000000">
+    
+    <!-- 标题 -->
+    <title>我的网页</title>
+    
+    <!-- 响应式样式 -->
+    <style>
+        /* 基础样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html,
+        body {
+            height: 100%;
+            width: 100%;
+            padding: 0;
+            margin: 0;
+            background: rgb(0, 0, 0);
+            overflow: hidden;
+            touch-action: none; /* 防止触摸设备上的默认行为 */
+        }
+
+        /* Canvas样式 */
+        canvas {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        /* 音频播放器样式 */
+        audio {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+        
+        audio:hover {
+            opacity: 1;
+        }
+
+        /* 文字容器样式 */
+        #child {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            margin-top: -75px;
+            margin-left: -100px;
+            z-index: 10;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        /* 文字样式 */
+        h4 {
+            font-family: "STKaiti", "SimSun", "Microsoft YaHei", serif;
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            color: #f584b7;
+            position: relative;
+            text-shadow: 0 0 10px rgba(245, 132, 183, 0.7), 0 0 20px rgba(245, 132, 183, 0.5);
+            animation: pulse 2s infinite;
+        }
+        
+        /* 文字脉冲动画 */
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.05);
+                opacity: 0.9;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            #child {
+                margin-top: -50px;
+                margin-left: -75px;
+            }
+            
+            h4 {
+                font-size: 2rem;
+                text-shadow: 0 0 8px rgba(245, 132, 183, 0.7);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            #child {
+                margin-top: -30px;
+                margin-left: -50px;
+            }
+            
+            h4 {
+                font-size: 1.5rem;
+                text-shadow: 0 0 5px rgba(245, 132, 183, 0.7);
+            }
+        }
+        
+        /* 提高可访问性 */
+        @media (prefers-reduced-motion: reduce) {
+            h4 {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="child">
+        <h4>        </h4>
+    </div>
+    <!--这里写名字❤！！！-->
+    <canvas id="pinkboard"></canvas>
+    
+    <!-- 音频元素 -->
+        <audio id="backgroundMusic" controls loop autoplay muted playsinline>
+            <source src="11月27日 (1)(1).MP3" type="audio/mpeg">
+            您的浏览器不支持音频元素。
+        </audio>
+        
+        <script>
+            // 尝试自动播放音频的函数
+            function playAudio() {
+                const audio = document.getElementById('backgroundMusic');
+                if (audio) {
+                    audio.muted = false; // 取消静音
+                    audio.play().then(() => {
+                        console.log('音频播放成功');
+                    }).catch(error => {
+                        console.log('音频自动播放失败:', error);
+                        // 失败时不做处理，用户仍可手动点击播放
+                    });
+                }
+            }
+            
+            // 页面加载完成后尝试播放
+            window.addEventListener('load', () => {
+                // 尝试延迟播放，增加成功率
+                setTimeout(playAudio, 1000);
+            });
+            
+            // 监听任何用户交互，一旦用户交互就尝试播放
+            document.addEventListener('click', playAudio, { once: true });
+            document.addEventListener('touchstart', playAudio, { once: true });
+            document.addEventListener('keydown', playAudio, { once: true });
+        </script>
+    <script>
+        // 爱心粒子动画 - 为GitHub Pages优化版本
+        
+        // 配置参数 - 根据设备性能自动调整
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        const settings = {
+            particles: {
+                length: isMobile ? 200 : 500,  // 移动设备减少粒子数量
+                duration: 2,                   // 粒子持续时间(秒)
+                velocity: isMobile ? 80 : 100, // 移动设备降低速度
+                effect: -0.75,                 // 粒子效果参数
+                size: isMobile ? 20 : 30       // 移动设备减小粒子大小
+            }
+        };
+
+        // RequestAnimationFrame 兼容性处理
+        (function() {
+            let lastTime = 0;
+            const vendors = ['ms', 'moz', 'webkit', 'o'];
+            
+            // 检查并使用浏览器前缀版本
+            for(let x = 0; x < vendors.length && !window.requestAnimationFrame; ++x) {
+                window.requestAnimationFrame = window[vendors[x]+'RequestAnimationFrame'];
+                window.cancelAnimationFrame = window[vendors[x]+'CancelAnimationFrame'] 
+                                           || window[vendors[x]+'CancelRequestAnimationFrame'];
+            }
+            
+            // 如果都不支持，使用setTimeout实现
+            if (!window.requestAnimationFrame) {
+                window.requestAnimationFrame = function(callback) {
+                    const currTime = new Date().getTime();
+                    const timeToCall = Math.max(0, 16 - (currTime - lastTime));
+                    const id = window.setTimeout(function() { callback(currTime + timeToCall); }, 
+                      timeToCall);
+                    lastTime = currTime + timeToCall;
+                    return id;
+                };
+            }
+            
+            if (!window.cancelAnimationFrame) {
+                window.cancelAnimationFrame = function(id) {
+                    clearTimeout(id);
+                };
+            }
+        }());
+
+        // 点类 - 用于表示二维坐标点
+        class Point {
+            constructor(x = 0, y = 0) {
+                this.x = x;
+                this.y = y;
+            }
+            
+            // 创建当前点的副本
+            clone() {
+                return new Point(this.x, this.y);
+            }
+            
+            // 获取或设置点的长度（向量长度）
+            length(length) {
+                if (typeof length === 'undefined') {
+                    // 计算向量长度
+                    return Math.sqrt(this.x * this.x + this.y * this.y);
+                }
+                // 设置向量长度
+                this.normalize();
+                this.x *= length;
+                this.y *= length;
+                return this;
+            }
+            
+            // 归一化向量
+            normalize() {
+                const length = this.length();
+                this.x /= length;
+                this.y /= length;
+                return this;
+            }
+        }
+
+        // 粒子类 - 表示爱心动画中的单个粒子
+        class Particle {
+            constructor() {
+                this.position = new Point();
+                this.velocity = new Point();
+                this.acceleration = new Point();
+                this.age = 0;
+            }
+            
+            // 初始化粒子属性
+            initialize(x, y, dx, dy) {
+                this.position.x = x;
+                this.position.y = y;
+                this.velocity.x = dx;
+                this.velocity.y = dy;
+                // 根据配置设置加速度
+                this.acceleration.x = dx * settings.particles.effect;
+                this.acceleration.y = dy * settings.particles.effect;
+                this.age = 0;
+            }
+            
+            // 更新粒子状态
+            update(deltaTime) {
+                // 更新位置
+                this.position.x += this.velocity.x * deltaTime;
+                this.position.y += this.velocity.y * deltaTime;
+                
+                // 更新速度
+                this.velocity.x += this.acceleration.x * deltaTime;
+                this.velocity.y += this.acceleration.y * deltaTime;
+                
+                // 更新粒子年龄
+                this.age += deltaTime;
+            }
+            
+            // 绘制粒子
+            draw(context, image) {
+                // 缓动函数，使粒子大小变化更自然
+                const ease = (t) => (--t) * t * t + 1;
+                
+                // 根据年龄计算粒子大小
+                const size = image.width * ease(this.age / settings.particles.duration);
+                
+                // 设置透明度（随年龄增加而减少）
+                context.globalAlpha = 1 - this.age / settings.particles.duration;
+                
+                // 绘制粒子
+                context.drawImage(
+                    image, 
+                    this.position.x - size / 2, 
+                    this.position.y - size / 2, 
+                    size, 
+                    size
+                );
+            }
+        }
+
+        // 粒子池类 - 管理大量粒子以提高性能
+        class ParticlePool {
+            constructor(length) {
+                this.particles = new Array(length);
+                this.firstActive = 0;
+                this.firstFree = 0;
+                this.duration = settings.particles.duration;
+                
+                // 预创建粒子对象
+                for (let i = 0; i < this.particles.length; i++) {
+                    this.particles[i] = new Particle();
+                }
+            }
+            
+            // 添加新粒子
+            add(x, y, dx, dy) {
+                // 初始化粒子
+                this.particles[this.firstFree].initialize(x, y, dx, dy);
+                
+                // 循环队列管理
+                this.firstFree++;
+                if (this.firstFree === this.particles.length) this.firstFree = 0;
+                if (this.firstActive === this.firstFree) this.firstActive++;
+                if (this.firstActive === this.particles.length) this.firstActive = 0;
+            }
+            
+            // 更新所有活跃粒子
+            update(deltaTime) {
+                // 更新活跃粒子 - 处理循环队列
+                if (this.firstActive < this.firstFree) {
+                    for (let i = this.firstActive; i < this.firstFree; i++) {
+                        this.particles[i].update(deltaTime);
+                    }
+                }
+                if (this.firstFree < this.firstActive) {
+                    for (let i = this.firstActive; i < this.particles.length; i++) {
+                        this.particles[i].update(deltaTime);
+                    }
+                    for (let i = 0; i < this.firstFree; i++) {
+                        this.particles[i].update(deltaTime);
+                    }
+                }
+                
+                // 移除不活跃的粒子
+                while (this.particles[this.firstActive].age >= this.duration && 
+                       this.firstActive !== this.firstFree) {
+                    this.firstActive++;
+                    if (this.firstActive === this.particles.length) this.firstActive = 0;
+                }
+            }
+            
+            // 绘制所有活跃粒子
+            draw(context, image) {
+                // 绘制活跃粒子 - 处理循环队列
+                if (this.firstActive < this.firstFree) {
+                    for (let i = this.firstActive; i < this.firstFree; i++) {
+                        this.particles[i].draw(context, image);
+                    }
+                }
+                if (this.firstFree < this.firstActive) {
+                    for (let i = this.firstActive; i < this.particles.length; i++) {
+                        this.particles[i].draw(context, image);
+                    }
+                    for (let i = 0; i < this.firstFree; i++) {
+                        this.particles[i].draw(context, image);
+                    }
+                }
+            }
+        }
+
+        // 主函数 - 初始化和运行动画
+        function initHeartAnimation() {
+            const canvas = document.getElementById('pinkboard');
+            if (!canvas) {
+                console.error('Canvas element not found');
+                return;
+            }
+            
+            const context = canvas.getContext('2d');
+            const particles = new ParticlePool(settings.particles.length);
+            const particleRate = settings.particles.length / settings.particles.duration; // 每秒生成的粒子数
+            let lastTime;
+            
+            // 计算爱心曲线上的点 - 使用参数方程
+            function pointOnHeart(t) {
+                return new Point(
+                    160 * Math.pow(Math.sin(t), 3),
+                    130 * Math.cos(t) - 50 * Math.cos(2 * t) - 20 * Math.cos(3 * t) - 10 * Math.cos(4 * t) + 25
+                );
+            }
+            
+            // 创建粒子图像 - 小心形
+            const particleImage = (function() {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = settings.particles.size;
+                canvas.height = settings.particles.size;
+                
+                // 将极坐标转换为画布坐标的辅助函数
+                function toCanvasCoords(t) {
+                    const point = pointOnHeart(t);
+                    point.x = settings.particles.size / 2 + point.x * settings.particles.size / 350;
+                    point.y = settings.particles.size / 2 - point.y * settings.particles.size / 350;
+                    return point;
+                }
+                
+                // 绘制心形路径
+                ctx.beginPath();
+                let t = -Math.PI;
+                let point = toCanvasCoords(t);
+                ctx.moveTo(point.x, point.y);
+                
+                // 逐点绘制心形曲线
+                while (t < Math.PI) {
+                    t += 0.01; // 步长，控制曲线精度
+                    point = toCanvasCoords(t);
+                    ctx.lineTo(point.x, point.y);
+                }
+                ctx.closePath();
+                
+                // 填充心形
+                ctx.fillStyle = '#ea80b0';
+                ctx.fill();
+                
+                // 创建图像对象
+                const img = new Image();
+                img.src = canvas.toDataURL();
+                return img;
+            })();
+            
+            // 主渲染循环
+            function render() {
+                // 请求下一帧
+                requestAnimationFrame(render);
+                
+                // 计算时间增量
+                const newTime = performance.now() / 1000;
+                const deltaTime = newTime - (lastTime || newTime);
+                lastTime = newTime;
+                
+                // 限制最大时间增量以避免动画跳帧
+                const clampedDeltaTime = Math.min(deltaTime, 0.1);
+                
+                // 获取设备像素比
+                const dpr = window.devicePixelRatio || 1;
+                const rect = canvas.getBoundingClientRect();
+                
+                // 清空画布
+                context.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // 创建新粒子 - 基于显示尺寸而非实际像素
+                const amount = particleRate * clampedDeltaTime;
+                for (let i = 0; i < amount; i++) {
+                    const pos = pointOnHeart(Math.PI - 2 * Math.PI * Math.random());
+                    const dir = pos.clone().length(settings.particles.velocity);
+                    particles.add(
+                        rect.width / 2 + pos.x,  // 使用显示尺寸的中心点
+                        rect.height / 2 - pos.y, 
+                        dir.x, 
+                        -dir.y
+                    );
+                }
+                
+                // 保存上下文状态
+                context.save();
+                
+                // 应用设备像素比缩放
+                context.scale(dpr, dpr);
+                
+                // 更新和绘制粒子
+                particles.update(clampedDeltaTime);
+                particles.draw(context, particleImage);
+                
+                // 恢复上下文状态
+                context.restore();
+            }
+            
+            // 处理窗口大小变化
+            function handleResize() {
+                if (!canvas) return;
+                
+                // 获取计算后的画布尺寸
+                const rect = canvas.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                
+                // 保存当前上下文状态
+                context.save();
+                
+                // 设置画布的实际尺寸（考虑设备像素比）
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                
+                // 重置上下文变换矩阵
+                context.setTransform(1, 0, 0, 1, 0, 0);
+                
+                // 设置CSS显示尺寸
+                canvas.style.width = `${rect.width}px`;
+                canvas.style.height = `${rect.height}px`;
+                
+                // 恢复上下文状态
+                context.restore();
+            }
+            
+            // 添加窗口大小变化监听器
+            window.addEventListener('resize', handleResize);
+            
+            // 初始化并启动动画
+            setTimeout(function() {
+                handleResize();
+                render();
+            }, 10);
+        }
+        
+        // 当文档加载完成后初始化动画
+        document.addEventListener('DOMContentLoaded', initHeartAnimation);
+
+
+
+
+    </script>
+
+    <!-- 可选的音频播放功能 - 如果需要添加音频文件，请将其放在项目根目录 -->
+    <!-- 
+    <audio autoplay loop>
+      <source src="music.mp3" type="audio/mpeg">
+   </audio> 
+    -->
+</body>
+</html>
